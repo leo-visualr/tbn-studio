@@ -4,11 +4,13 @@ import Link from "next/link";
 import { FileText, MessageSquare, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { StatusDot, statusLabel } from "@/components/app/status-dot";
+import { getAvatarSrc } from "@/lib/avatars";
 import { useDemoSession } from "@/lib/demo-session-client";
 import type { ActivityComment, ActivityDocumentVersion } from "@/lib/data";
 
@@ -176,9 +178,12 @@ export function ActivityDocumentsComments({
                     {versionComments.map((comment) => (
                       <div key={`${comment.author}-${comment.createdAt}`} className="rounded-md border bg-card p-3">
                         <div className="mb-1.5 flex items-start gap-2">
-                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted text-[10.5px]">
-                            {comment.initials}
-                          </span>
+                          <Avatar size="sm" className="shrink-0">
+                            <AvatarImage src={getAvatarSrc(comment.author)} alt={comment.author} />
+                            <AvatarFallback className="text-[10.5px]">
+                              {comment.initials}
+                            </AvatarFallback>
+                          </Avatar>
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
                               <span className="font-medium">{comment.author}</span>

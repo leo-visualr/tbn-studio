@@ -33,7 +33,7 @@ export function PhaseProgressCard({
   return (
     <Card className="gap-3 p-5">
       <div className="flex items-center justify-between">
-        <span className="eyebrow">{phase.phase} progress</span>
+        <span className="eyebrow">{phase.title} progress</span>
         <span className="text-[13px] text-muted-foreground">
           {phase.progress}% complete · {remaining} activities need attention
         </span>

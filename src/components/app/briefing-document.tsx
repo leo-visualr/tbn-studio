@@ -9,7 +9,7 @@ import {
 const DOCUMENT_META: DocumentMeta = {
   eyebrow: "TBN Studio · Briefing",
   title: "Northwind Traders — Project Briefing Summary",
-  subtitle: "B2B e-commerce on TBN Commerce · Discovery and research",
+  subtitle: "B2B e-commerce on TBN Commerce · Framing",
   date: "2 June 2026",
   participants: "Tom Sawyer, Vanessa P., Dana Keller (Northwind)",
   status: "Approved · v3",
@@ -116,7 +116,7 @@ const PAGES: DocumentPageData[] = [
           { term: "Roadmap", text: "Strategic discovery roadmap — high-level goals over time." },
           { term: "Sitemap & IA", text: "Information architecture for the trade storefront." },
           { term: "UX & prototype", text: "Wireframes through to a validated high-fidelity prototype of the priority journeys." },
-          { term: "Build handoff", text: "Developer handoff pack and Statement of Work." },
+          { term: "Handoff", text: "Developer handoff pack and Statement of Work." },
         ],
       },
       {

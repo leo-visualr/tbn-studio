@@ -1,7 +1,5 @@
 "use client";
 
-import { Info } from "lucide-react";
-
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export function ActivityTitle({
@@ -15,9 +13,22 @@ export function ActivityTitle({
   count?: number;
   countLabel?: string;
 }) {
+  const heading = <h1 className="title-serif text-[28px] leading-tight">{title}</h1>;
+
   return (
     <div className="flex items-center gap-2">
-      <h1 className="title-serif text-[28px] leading-tight">{title}</h1>
+      {description ? (
+        <Tooltip>
+          <TooltipTrigger render={<span className="inline-flex cursor-default" />}>
+            {heading}
+          </TooltipTrigger>
+          <TooltipContent className="max-w-sm text-left leading-relaxed">
+            {description}
+          </TooltipContent>
+        </Tooltip>
+      ) : (
+        heading
+      )}
       {typeof count === "number" ? (
         <Tooltip>
           <TooltipTrigger
@@ -29,24 +40,6 @@ export function ActivityTitle({
           </TooltipTrigger>
           <TooltipContent>
             {count} {countLabel ?? (count === 1 ? "item" : "items")}
-          </TooltipContent>
-        </Tooltip>
-      ) : null}
-      {description ? (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <button
-                type="button"
-                aria-label={`About ${title}`}
-                className="inline-flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              />
-            }
-          >
-            <Info className="size-4" />
-          </TooltipTrigger>
-          <TooltipContent className="max-w-sm text-left leading-relaxed">
-            {description}
           </TooltipContent>
         </Tooltip>
       ) : null}

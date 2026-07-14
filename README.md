@@ -33,7 +33,7 @@ Open [http://localhost:3000](http://localhost:3000) to view the app.
 
 ## Features
 
-TBN Studio models a full UX/UI engagement as a structured, four-phase workflow with AI-generated artifacts at every step. Each project follows a reusable workflow template, and the interface lets the team trigger generation, review versioned documents, comment, and approve their way from raw inputs to a build handoff.
+TBN Studio models a full UX/UI engagement as a structured, four-phase workflow with AI-generated artifacts at every step. Each project follows a reusable workflow template, and the interface lets the team trigger generation, review versioned documents, comment, and approve their way from raw inputs to handoff.
 
 ### Workspace (top level)
 
@@ -50,7 +50,7 @@ Each project (`/projects/[id]`) opens into a dedicated workspace with a phase-gr
 
 - **Overview** — project summary, narrative, highlights, and an agent/human task timeline.
 - **Data** (`/projects/[id]/data`) — a de-duplicated view of every document in the project, showing what generated each one and where it is reused as a source.
-- **Phase views** — Discovery, Definition, Design and Handoff (`/discovery`, `/definition`, `/design`, `/handoff`), each with an activity grid and progress.
+- **Phase views** — Framing, Behaviour, Structure and Handoff (`/discovery`, `/definition`, `/design`, `/handoff`), each with an activity grid and progress.
 - **Activity workspace** (`/projects/[id]/workflow/[phase]/[activity]`) — the core unit of work for a single activity, including:
   - the inherited TBNOS model (Skill.md / Agent.md) plus any project-specific override
   - source artifacts the activity consumes
@@ -60,10 +60,10 @@ Each project (`/projects/[id]`) opens into a dedicated workspace with a phase-gr
 
 ### The four-phase UX/UI workflow
 
-1. **Discovery and research** — briefing, stakeholder surveys/interviews, context sheets, analytics, audits, sitemap, research plan.
-2. **Definition and prioritisation** — personas, jobs-to-be-done, task flows, information architecture, roadmap.
-3. **UX/UI design** — wireframes, low/high-fidelity prototypes, brand foundations, design concept, assets library, design system, usability testing.
-4. **Build handoff** — developer handoff pack, Statement of Work, completion handoff.
+1. **Framing** — briefing, stakeholder surveys/interviews, context sheets, analytics, audits, sitemap, research plan.
+2. **Behaviour** — personas, jobs-to-be-done, task flows, information architecture, roadmap.
+3. **Structure** — wireframes, low/high-fidelity prototypes, brand foundations, design concept, assets library, design system, usability testing.
+4. **Handoff** — developer handoff pack, Statement of Work, completion handoff.
 
 ### Cross-cutting capabilities
 

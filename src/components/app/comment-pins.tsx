@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { MessageSquare, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getAvatarSrc } from "@/lib/avatars";
 import { cn } from "@/lib/utils";
 import { removeComment, useComments } from "@/components/app/comment-mode-store";
 
@@ -67,6 +68,7 @@ export function CommentPins({ interactive }: { interactive: boolean }) {
               <div className="animate-fade-up absolute left-4 top-0 w-64 rounded-xl bg-popover p-3 text-sm text-popover-foreground shadow-xl ring-1 ring-foreground/10">
                 <div className="mb-2 flex items-start gap-2">
                   <Avatar size="sm">
+                    <AvatarImage src={getAvatarSrc(c.author)} alt={c.author} />
                     <AvatarFallback className="bg-primary text-[10px] text-primary-foreground">
                       {c.initials}
                     </AvatarFallback>

@@ -249,7 +249,10 @@ export function TailwindDesignTokensContent() {
                 className="flex h-24 items-end p-3"
                 style={{
                   backgroundColor: swatch.value,
-                  boxShadow: swatch.bordered ? "inset 0 0 0 1px #E3D9C9" : undefined,
+                  boxShadow:
+                    "bordered" in swatch && swatch.bordered
+                      ? "inset 0 0 0 1px #E3D9C9"
+                      : undefined,
                 }}
               >
                 <span className="text-[12px] font-medium" style={{ color: swatch.fg }}>

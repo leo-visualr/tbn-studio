@@ -6,7 +6,7 @@ import { PhaseActivityGrid } from "@/components/app/phase-activity-grid";
 import { getProject, UXUI_PHASES } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Build handoff",
+  title: "Handoff",
 };
 
 export default async function ContractsPage({
@@ -16,7 +16,7 @@ export default async function ContractsPage({
 }) {
   const { id } = await params;
   const project = getProject(id);
-  const phase = UXUI_PHASES.find((item) => item.phase === "Phase 4");
+  const phase = UXUI_PHASES.find((item) => item.slug === "build-handoff");
 
   return (
     <AppShell
@@ -24,12 +24,11 @@ export default async function ContractsPage({
       projectId={id}
       crumbs={[
         { label: project.name, href: `/projects/${id}` },
-        { label: "Build handoff" },
+        { label: "Handoff" },
       ]}
     >
       <PageHeader
-        eyebrow="Phase 4"
-        title="Build handoff"
+        title="Handoff"
         description="Developer handoff pack, Statement of Work and final handoff review with the client."
       />
       {phase ? <PhaseActivityGrid projectId={id} phase={phase} /> : null}

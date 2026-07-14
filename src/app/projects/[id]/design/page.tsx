@@ -6,7 +6,7 @@ import { PhaseActivityGrid } from "@/components/app/phase-activity-grid";
 import { getProject, UXUI_PHASES } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "UX/UI Design",
+  title: "Structure",
 };
 
 export default async function UxPage({
@@ -16,7 +16,7 @@ export default async function UxPage({
 }) {
   const { id } = await params;
   const project = getProject(id);
-  const phase = UXUI_PHASES.find((item) => item.phase === "Phase 3");
+  const phase = UXUI_PHASES.find((item) => item.slug === "ux-ui-design");
 
   return (
     <AppShell
@@ -24,12 +24,11 @@ export default async function UxPage({
       projectId={id}
       crumbs={[
         { label: project.name, href: `/projects/${id}` },
-        { label: "UX/UI Design" },
+        { label: "Structure" },
       ]}
     >
       <PageHeader
-        eyebrow="Phase 3"
-        title="UX/UI Design"
+        title="Structure"
         description="Wireframes for priority journeys, brand refinement, high-fidelity UI, a design system and prototype testing — all aligned to the documented UX/UI workflow."
       />
       {phase ? <PhaseActivityGrid projectId={id} phase={phase} /> : null}

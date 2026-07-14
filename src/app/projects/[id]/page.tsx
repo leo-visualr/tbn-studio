@@ -1,13 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Database, Layers3, LayoutGrid } from "lucide-react";
+import { ArrowLeft, ArrowRight, Database, Layers3, Smartphone } from "lucide-react";
 
 import { AppShell } from "@/components/app/app-shell";
+import { ProjectActionsMenu } from "@/components/app/project-actions-menu";
+import { ProjectApproversWidget } from "@/components/app/project-approvers-widget";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import {
   getProject,
+  getProjectApprovers,
   getProjectDataItems,
   getProjectSummary,
 } from "@/lib/data";
@@ -42,7 +50,7 @@ export default async function ProjectOverviewPage({
   const icons = {
     foundation: Layers3,
     data: Database,
-    surfaces: LayoutGrid,
+    surfaces: Smartphone,
   };
 
   const levelStats = {
@@ -58,7 +66,31 @@ export default async function ProjectOverviewPage({
       crumbs={[{ label: project.name, href: `/projects/${id}` }, { label: "Dashboard" }]}
     >
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <h1 className="title-serif text-[30px] leading-tight">{project.name}</h1>
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Link
+                  href="/projects"
+                  aria-label="Return to Projects"
+                  className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+              }
+            >
+              <ArrowLeft className="size-4 shrink-0 opacity-70" />
+            </TooltipTrigger>
+            <TooltipContent side="bottom">Return to Projects</TooltipContent>
+          </Tooltip>
+          <h1 className="title-serif text-[30px] leading-tight">{project.name}</h1>
+        </div>
+        <div className="flex items-center gap-2">
+          <ProjectApproversWidget
+            projectId={id}
+            approvers={getProjectApprovers(id)}
+            policy={project.approvalPolicy}
+          />
+          <ProjectActionsMenu projectId={id} projectName={project.name} />
+        </div>
       </div>
 
       <Card className="mb-6 gap-5 p-5">

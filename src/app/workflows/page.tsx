@@ -639,10 +639,7 @@ function WorkflowBuilderCanvas({
                       <ChevronRight className="size-3.5" />
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                        {phase.phase}
-                      </span>
-                      <span className="mt-0.5 flex items-center justify-between gap-2">
+                      <span className="flex items-center justify-between gap-2">
                         <span className="truncate font-serif text-[13px]">{phase.title}</span>
                         <Badge variant="secondary" className="shrink-0 px-1.5 py-0 text-[10px]">
                           {models.length}
@@ -949,8 +946,8 @@ function WorkflowBuilderCanvas({
           const activeConnector = connectingFrom === node.id || connectionDrag?.from === node.id;
           const isStart = node.kind === "start";
           const isEnd = node.kind === "end";
-          const eyebrow = isStart ? "Entry point" : isEnd ? "Exit point" : phase?.phase;
-          const subtitle = isStart ? "Begin workflow" : isEnd ? "Complete workflow" : phase?.title;
+          const eyebrow = isStart ? "Entry point" : isEnd ? "Exit point" : phase?.title;
+          const subtitle = isStart ? "Begin workflow" : isEnd ? "Complete workflow" : null;
           const automation = node.kind === "model" ? getAutomationLabel(node.phaseSlug, node.activitySlug) : null;
 
           return (
@@ -1009,7 +1006,9 @@ function WorkflowBuilderCanvas({
                     {eyebrow}
                   </div>
                   <div className="mt-1 truncate text-[13px] font-medium">{node.label}</div>
-                  <div className="mt-0.5 truncate text-[11.5px] text-muted-foreground">{subtitle}</div>
+                  {subtitle ? (
+                    <div className="mt-0.5 truncate text-[11.5px] text-muted-foreground">{subtitle}</div>
+                  ) : null}
                   {automation ? (
                     <div
                       className={cn(
@@ -1117,7 +1116,7 @@ function WorkflowNodeDrawer({
           <>
             <SheetHeader>
               <div className="eyebrow mb-1">
-                {phase ? `${phase.phase} - ${phase.title}` : "Workflow model"}
+                {phase ? phase.title : "Workflow model"}
               </div>
               <SheetTitle className="font-serif text-[20px] leading-tight">{node.label}</SheetTitle>
             </SheetHeader>

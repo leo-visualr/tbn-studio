@@ -13,8 +13,8 @@ import { ACTIVITY, PROJECTS, getOrganizationProjects } from "@/lib/data";
 import { getDemoSession } from "@/lib/demo-session-server";
 
 const REMAINING: { text: string; sub: string }[] = [
-  { text: "Northwind Traders · Phase 3", sub: "Prototype test synthesis, Build handoff" },
-  { text: "Acme Wholesale · Phase 1", sub: "Awaiting customer survey input" },
+  { text: "Northwind Traders · Structure", sub: "Prototype test synthesis, Handoff" },
+  { text: "Acme Wholesale · Framing", sub: "Awaiting customer survey input" },
 ];
 
 export const metadata: Metadata = {

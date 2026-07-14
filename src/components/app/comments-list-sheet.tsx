@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { MessageSquare } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { ReactElement } from "react";
 
 import {
@@ -17,6 +17,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useComments, type PlacedComment } from "@/components/app/comment-mode-store";
+import { getAvatarSrc } from "@/lib/avatars";
 
 function timeAgo(ts: number): string {
   const diff = Date.now() - ts;
@@ -130,6 +131,7 @@ export function CommentsListSheet({ trigger }: { trigger?: ReactElement } = {}) 
                       >
                         <div className="mb-1.5 flex items-center gap-2">
                           <Avatar size="sm">
+                            <AvatarImage src={getAvatarSrc(c.author)} alt={c.author} />
                             <AvatarFallback className="bg-primary text-[10px] text-primary-foreground">
                               {c.initials}
                             </AvatarFallback>

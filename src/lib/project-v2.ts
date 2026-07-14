@@ -98,11 +98,6 @@ export interface FoundationPageDefinition {
 
 export const PROJECT_LEVELS = [
   {
-    label: "Surfaces",
-    href: "surfaces",
-    summary: "Screens, routes, variants, comparisons, annotations, and production readiness.",
-  },
-  {
     label: "Foundation",
     href: "foundation",
     summary: "Strategy, project framing, personas, journeys, IA, roadmap, and durable decisions.",
@@ -111,6 +106,11 @@ export const PROJECT_LEVELS = [
     label: "Data",
     href: "data",
     summary: "Uploaded and generated evidence that informs the blueprint and surfaces.",
+  },
+  {
+    label: "Surfaces",
+    href: "surfaces",
+    summary: "Screens, routes, variants, comparisons, annotations, and production readiness.",
   },
 ] as const;
 
@@ -635,7 +635,7 @@ export function getV2FoundationArtifacts(projectId: string): V2FoundationArtifac
 
         return {
           ...mapped,
-          phase: phase.phase,
+          phase: phase.title,
           phaseSlug: phase.slug,
           activitySlug: activity.slug,
           status: activity.workflowStatus,

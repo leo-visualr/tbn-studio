@@ -7,13 +7,14 @@ import {
   Home,
   Boxes,
   BrainCircuit,
+  Component,
   Workflow,
   Settings2,
   CircleUser,
   LogOut,
   ChevronsUpDown,
   Check,
-  LayoutGrid,
+  Smartphone,
   Layers3,
   Database,
   Building2,
@@ -54,6 +55,7 @@ import {
   PROJECTS,
 } from "@/lib/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getAvatarSrc } from "@/lib/avatars";
 import { useDemoSession } from "@/lib/demo-session-client";
 import { LogoMark } from "@/components/app/logo";
 
@@ -116,7 +118,7 @@ function NavLink({
         className={cn(
           base,
           active
-            ? "bg-muted text-[12px]/4 font-medium text-foreground"
+            ? "bg-[#E9E9E9] text-[12px]/4 font-medium text-foreground dark:bg-muted"
             : "text-[12px]/4 font-normal text-muted-foreground hover:bg-muted hover:text-foreground"
         )}
       >
@@ -438,13 +440,6 @@ export function SidebarNav({
                 collapsed={collapsed}
               />
               <NavLink
-                href={`/projects/${project.id}/surfaces`}
-                icon={LayoutGrid}
-                label="Surfaces"
-                active={pathname.startsWith(`/projects/${project.id}/surfaces`)}
-                collapsed={collapsed}
-              />
-              <NavLink
                 href={`/projects/${project.id}/foundation`}
                 icon={Layers3}
                 label="Foundation"
@@ -456,6 +451,13 @@ export function SidebarNav({
                 icon={Database}
                 label="Data"
                 active={pathname === `/projects/${project.id}/data`}
+                collapsed={collapsed}
+              />
+              <NavLink
+                href={`/projects/${project.id}/surfaces`}
+                icon={Smartphone}
+                label="Surfaces"
+                active={pathname.startsWith(`/projects/${project.id}/surfaces`)}
                 collapsed={collapsed}
               />
             </nav>
@@ -531,6 +533,13 @@ export function SidebarNav({
                 collapsed={collapsed}
               />
               <NavLink
+                href="/components"
+                icon={Component}
+                label="Components"
+                active={pathname.startsWith("/components")}
+                collapsed={collapsed}
+              />
+              <NavLink
                 href="/admin"
                 icon={Settings2}
                 label="Admin"
@@ -553,7 +562,7 @@ export function SidebarNav({
             )}
           >
             <Avatar size="sm">
-              <AvatarImage src="/user-avatar-bj.png" alt={CURRENT_USER.name} />
+              <AvatarImage src={getAvatarSrc(CURRENT_USER.name)} alt={CURRENT_USER.name} />
               <AvatarFallback className="text-[10px] font-medium">
                 {CURRENT_USER.initials}
               </AvatarFallback>
@@ -567,7 +576,11 @@ export function SidebarNav({
               </>
             )}
           </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-(--anchor-width)" align="start">
+          <DropdownMenuContent
+            className={collapsed ? "min-w-44" : "w-(--anchor-width)"}
+            align={collapsed ? "end" : "start"}
+            side={collapsed ? "right" : "bottom"}
+          >
             {session.role !== "guest" ? (
               <DropdownMenuItem onClick={() => router.push("/account")} className="gap-2">
                 <CircleUser className="size-4 opacity-70" />

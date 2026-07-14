@@ -359,7 +359,7 @@ export function ProjectsTable({
                   <Input
                     id="edit-stage"
                     value={draft.stage}
-                    placeholder="e.g. UX/UI Design"
+                    placeholder="e.g. Structure"
                     onChange={(event) => patchDraft({ stage: event.target.value })}
                   />
                 </div>

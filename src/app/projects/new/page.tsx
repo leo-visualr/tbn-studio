@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AppShell } from "@/components/app/app-shell";
+import { NewProjectApproversFields } from "@/components/app/new-project-approvers-fields";
 import { NewProjectIdentityFields } from "@/components/app/new-project-identity-fields";
 import { PageHeader } from "@/components/app/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -69,6 +70,18 @@ export default function NewProjectPage() {
               The selected workflow becomes the project template. Admins can later customise
               activity models for this project without changing the shared workflow.
             </p>
+          </div>
+
+          <div className="space-y-3 border-t pt-5">
+            <div>
+              <div className="eyebrow mb-1">Approvals</div>
+              <h2 className="font-serif text-[20px] leading-tight">Project approvers</h2>
+              <p className="mt-1 text-[12.5px] text-muted-foreground">
+                Assign at least one approver per area. They sign document versions off before
+                the project can advance.
+              </p>
+            </div>
+            <NewProjectApproversFields />
           </div>
 
           <div className="flex flex-wrap gap-2">

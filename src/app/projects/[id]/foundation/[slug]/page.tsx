@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CheckCircle2, MessageSquare } from "lucide-react";
+import { ArrowLeft, CheckCircle2 } from "lucide-react";
 
 import { ActivityActionsMenu } from "@/components/app/activity-actions-menu";
 import { ActivityAgentPanel } from "@/components/app/activity-agent-panel";
-import { ActivityStatusControls } from "@/components/app/activity-status-controls";
 import { ActivityTitle } from "@/components/app/activity-title";
 import { AppShell } from "@/components/app/app-shell";
-import { CommentsListSheet } from "@/components/app/comments-list-sheet";
 import { MeridianDesignSystemCatalog } from "@/components/app/meridian-design-system-catalog";
 import { GenerateWithAgentButton } from "@/components/app/generate-with-agent-button";
 import { PageHeader } from "@/components/app/page-header";
@@ -16,8 +14,10 @@ import { SitemapDocument, SITEMAP_ROUTE_COUNT } from "@/components/app/sitemap-d
 import { TailwindDesignTokensContent } from "@/components/app/tailwind-design-tokens-content";
 import { UseCasesDocument, USE_CASE_COUNT } from "@/components/app/use-cases-document";
 import { UserJourneysDocument } from "@/components/app/user-journeys-document";
+import { VersionApprovalControl } from "@/components/app/version-approval-control";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import {
   Tooltip,
   TooltipContent,
@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/tooltip";
 import {
   getActivityDocumentVersions,
+  getAreaApprovers,
   getProject,
   getSourceArtifacts,
   getTbnosActivityModel,
@@ -130,8 +131,14 @@ export default async function ProjectFoundationDetailPage({
               }
             />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <GenerateWithAgentButton />
+            <Separator orientation="vertical" className="mx-1 h-5 data-vertical:self-center" />
+            <VersionApprovalControl
+              versions={documentVersions}
+              approvers={getAreaApprovers(id, "design")}
+              policy={project.approvalPolicy}
+            />
             {modelBundle ? (
               <ActivityActionsMenu
                 artifactLabel={page.label}
@@ -139,47 +146,6 @@ export default async function ProjectFoundationDetailPage({
                 versions={documentVersions}
               />
             ) : null}
-          </div>
-        </div>
-
-        <div className="mb-7 flex flex-wrap items-center gap-3">
-          <ActivityStatusControls
-            initialWorkflowStatus="in-progress"
-            initialApprovalStatus="waiting-approval"
-            versions={
-              documentVersions.length > 0
-                ? documentVersions.map((v, index) => ({
-                    version: v.version,
-                    workflowStatus: v.status === "active" ? "in-progress" : "done",
-                    approvalStatus:
-                      v.status === "active"
-                        ? "waiting-approval"
-                        : index === 0
-                          ? "approved"
-                          : "not-approved",
-                  }))
-                : undefined
-            }
-          />
-          <div className="ml-auto flex w-fit items-center gap-1 rounded-lg border bg-[#F9F9FA] p-0.5">
-            <Tooltip>
-              <CommentsListSheet
-                trigger={
-                  <TooltipTrigger
-                    render={
-                      <button
-                        type="button"
-                        className="flex h-7 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md bg-background px-2 text-[12px] font-medium leading-none text-[#40412F] shadow-[0_0_0_1px_var(--color-border)] transition-colors [&_svg]:text-[#46464A]"
-                      />
-                    }
-                  >
-                    <MessageSquare className="size-3" />
-                    Comments
-                  </TooltipTrigger>
-                }
-              />
-              <TooltipContent>View and add review comments</TooltipContent>
-            </Tooltip>
           </div>
         </div>
 

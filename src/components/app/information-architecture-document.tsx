@@ -9,7 +9,7 @@ import {
 const DOCUMENT_META: DocumentMeta = {
   eyebrow: "TBN Studio · Information architecture",
   title: "Northwind Traders — Information Architecture",
-  subtitle: "B2B e-commerce on TBN Commerce · Definition and prioritisation",
+  subtitle: "B2B e-commerce on TBN Commerce · Behaviour",
   date: "8 June 2026",
   participants: "Tom Sawyer, Vanessa P., Dana Keller (Northwind)",
   status: "Approved · v4",

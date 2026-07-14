@@ -48,6 +48,7 @@ import {
   type HighFidelitySelection,
 } from "@/components/app/surface-canvas";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getAvatarSrc } from "@/lib/avatars";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -214,7 +215,7 @@ const CANVAS_START_INSET = 96;
 // position mirrors the latest pointer Y.
 function PersonaRailLabel({ personaName }: { personaName: string }) {
   const color = getPersonaRailColor(personaName);
-  const triggerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const pointerYRef = useRef(0);
   const anchor = useRef({
     getBoundingClientRect: () => {
@@ -562,7 +563,7 @@ function SharePopover({
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <Avatar className="size-7">
-                  <AvatarImage src="" alt={ownerName} />
+                  <AvatarImage src={getAvatarSrc(ownerName)} alt={ownerName} />
                   <AvatarFallback className="text-[11px]">
                     {shareInitials(ownerName)}
                   </AvatarFallback>
@@ -583,6 +584,7 @@ function SharePopover({
                 <div key={person.name} className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2.5">
                     <Avatar className="size-7">
+                      <AvatarImage src={getAvatarSrc(person.name)} alt={person.name} />
                       <AvatarFallback className="text-[11px]">
                         {shareInitials(person.name)}
                       </AvatarFallback>

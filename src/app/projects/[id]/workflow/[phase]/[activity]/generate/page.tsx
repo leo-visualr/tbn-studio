@@ -25,10 +25,10 @@ import {
 } from "@/lib/data";
 
 const PHASE_DASHBOARD_ROUTES: Record<string, string> = {
-  "Phase 1": "discovery",
-  "Phase 2": "definition",
-  "Phase 3": "design",
-  "Phase 4": "handoff",
+  "discovery-and-research": "discovery",
+  "definition-and-prioritisation": "definition",
+  "ux-ui-design": "design",
+  "build-handoff": "handoff",
 };
 
 function getNextVersionLabel(version: string): string {
@@ -81,7 +81,7 @@ export default async function GenerateVersionPage({
   const openComments = comments.filter((comment) => !comment.resolved);
   const commentsToAddress = openComments.length > 0 ? openComments : comments.slice(0, 2);
   const activityHref = `/projects/${id}/workflow/${phaseSlug}/${activitySlug}`;
-  const phaseDashboardHref = `/projects/${id}/${PHASE_DASHBOARD_ROUTES[phase.phase]}`;
+  const phaseDashboardHref = `/projects/${id}/${PHASE_DASHBOARD_ROUTES[phase.slug]}`;
   const documentsToConsume: GenerationDocumentItem[] = [
     {
       id: "source-version",

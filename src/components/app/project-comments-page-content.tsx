@@ -5,11 +5,13 @@ import Link from "next/link";
 import { MessageSquare, Search } from "lucide-react";
 import { toast } from "sonner";
 
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { getAvatarSrc } from "@/lib/avatars";
 import { useDemoSession } from "@/lib/demo-session-client";
 
 export interface ProjectCommentItem {
@@ -197,9 +199,7 @@ export function ProjectCommentsPageContent({
           <Card key={group.key} className="gap-4 p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <div className="eyebrow mb-1">
-                  {group.phase} · {group.phaseTitle}
-                </div>
+                <div className="eyebrow mb-1">{group.phaseTitle}</div>
                 <Link href={group.activityHref} className="font-serif text-[20px] underline-offset-4 hover:underline">
                   {group.activityLabel}
                 </Link>
@@ -230,9 +230,12 @@ export function ProjectCommentsPageContent({
                     {versionComments.map((comment) => (
                       <div key={comment.id} className="rounded-lg border bg-card p-3">
                         <div className="mb-2 flex items-start gap-2">
-                          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-[11px]">
-                            {comment.initials}
-                          </span>
+                          <Avatar className="size-7 shrink-0">
+                            <AvatarImage src={getAvatarSrc(comment.author)} alt={comment.author} />
+                            <AvatarFallback className="text-[11px]">
+                              {comment.initials}
+                            </AvatarFallback>
+                          </Avatar>
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2 text-[12.5px]">
                               <span className="font-medium">{comment.author}</span>

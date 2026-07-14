@@ -5,11 +5,13 @@ import { useState, type ReactNode } from "react";
 import { Bell, ChevronDown, Copy, Settings2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
+import { getAvatarSrc } from "@/lib/avatars";
 import {
   Avatar,
   AvatarBadge,
   AvatarFallback,
   AvatarGroup,
+  AvatarImage,
   AvatarGroupCount,
 } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -84,7 +86,6 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { ActivityStatusControls } from "@/components/app/activity-status-controls";
 import { CHANGE_LOG, ChangeLogTimeline } from "@/components/app/change-log-timeline";
 import { GenerationDocumentsPanel } from "@/components/app/generation-documents-panel";
 import { LogoMark } from "@/components/app/logo";
@@ -96,6 +97,7 @@ import { SourceArtifacts } from "@/components/app/source-artifacts";
 import { StatusDot } from "@/components/app/status-dot";
 import { ThemePreviewFrame } from "@/components/app/theme-preview-frame";
 import { ThemeSelector } from "@/components/app/theme-selector";
+import { VersionApprovalControl } from "@/components/app/version-approval-control";
 import { SOURCE_ARTIFACTS, UXUI_PHASES } from "@/lib/data";
 
 type ComponentDefinition = {
@@ -185,11 +187,34 @@ const BESPOKE_COMPONENTS: {
     description: "Unique reusable TBN Studio pieces composed from shadcn primitives.",
     items: [
       {
-        name: "ActivityStatusControls",
-        path: "@/components/app/activity-status-controls",
+        name: "VersionApprovalControl",
+        path: "@/components/app/version-approval-control",
         preview: (
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <ActivityStatusControls initialWorkflowStatus="active" initialApprovalStatus="waiting-approval" />
+            <VersionApprovalControl
+              versions={[
+                {
+                  version: "v3",
+                  label: "Trade & branch context",
+                  updated: "2h ago",
+                  approvals: [{ name: "Tom Sawyer", initials: "TS", approvedAt: "1h ago" }],
+                },
+                {
+                  version: "v2",
+                  label: "Stakeholder notes merged",
+                  updated: "Yesterday",
+                  approvals: [
+                    { name: "Tom Sawyer", initials: "TS", approvedAt: "Yesterday" },
+                    { name: "Dana Keller", initials: "DK", approvedAt: "Yesterday" },
+                  ],
+                },
+              ]}
+              approvers={[
+                { name: "Tom Sawyer", initials: "TS", role: "TBN Admin", areas: ["framing", "behaviour"] },
+                { name: "Dana Keller", initials: "DK", role: "Client Admin", areas: ["framing", "behaviour"] },
+              ]}
+              policy="all"
+            />
           </div>
         ),
       },
@@ -423,11 +448,13 @@ export function DesignSystemCatalog() {
       preview: (
         <AvatarGroup>
           <Avatar>
-            <AvatarFallback>LC</AvatarFallback>
+            <AvatarImage src={getAvatarSrc("Vanessa P.")} alt="Vanessa P." />
+            <AvatarFallback>VP</AvatarFallback>
             <AvatarBadge />
           </Avatar>
           <Avatar>
-            <AvatarFallback>TB</AvatarFallback>
+            <AvatarImage src={getAvatarSrc("Daniel R.")} alt="Daniel R." />
+            <AvatarFallback>DR</AvatarFallback>
           </Avatar>
           <Avatar size="lg">
             <AvatarFallback>UX</AvatarFallback>
@@ -789,7 +816,7 @@ export function DesignSystemCatalog() {
   ];
 
   const [selectedComponentName, setSelectedComponentName] = useState("Button");
-  const [selectedBespokeName, setSelectedBespokeName] = useState("ActivityStatusControls");
+  const [selectedBespokeName, setSelectedBespokeName] = useState("VersionApprovalControl");
   const [versionHistoryByComponent, setVersionHistoryByComponent] = useState<
     Record<string, ComponentVersionEntry[]>
   >({});

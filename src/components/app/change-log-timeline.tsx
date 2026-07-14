@@ -1,6 +1,8 @@
 import { PlusCircle, Pencil, MinusCircle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { getAvatarSrc } from "@/lib/avatars";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 
 export type ChangeKind = "added" | "updated" | "removed";
@@ -106,9 +108,12 @@ export function ChangeLogTimeline({ entries = CHANGE_LOG }: { entries?: ChangeEn
                 {entry.detail}
               </p>
               <div className="mt-1 flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
-                <span className="flex size-4 items-center justify-center rounded-full bg-muted text-[9px] font-medium text-foreground">
-                  {entry.initials}
-                </span>
+                <Avatar className="size-4 shrink-0">
+                  <AvatarImage src={getAvatarSrc(entry.author)} alt={entry.author} />
+                  <AvatarFallback className="text-[9px] font-medium text-foreground">
+                    {entry.initials}
+                  </AvatarFallback>
+                </Avatar>
                 {entry.author}
               </div>
             </div>

@@ -9,7 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getAvatarSrc } from "@/lib/avatars";
 import {
   Select,
   SelectContent,
@@ -233,6 +234,7 @@ export function CustomerUsersManager({
               className="flex w-full items-center gap-3 border-b p-4 text-left transition-colors last:border-b-0 hover:bg-muted/40"
             >
               <Avatar size="sm">
+                <AvatarImage src={getAvatarSrc(member.name)} alt={member.name} />
                 <AvatarFallback className="text-[10px]">
                   {member.initials}
                 </AvatarFallback>
@@ -283,6 +285,7 @@ export function CustomerUsersManager({
                 {!isNew ? (
                   <div className="flex items-center gap-3">
                     <Avatar>
+                      <AvatarImage src={getAvatarSrc(draft.name)} alt={draft.name} />
                       <AvatarFallback>{initialsFor(draft.name)}</AvatarFallback>
                     </Avatar>
                     <div className="min-w-0">

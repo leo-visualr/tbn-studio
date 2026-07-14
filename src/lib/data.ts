@@ -50,6 +50,43 @@ export interface Project {
   status: "active" | "complete";
   /** Id of the TBNOS workflow template this project follows. */
   workflowId: string;
+  /**
+   * How version approvals advance when an area has 2+ approvers:
+   * "any" — one approval is enough; "all" — every area approver must approve.
+   */
+  approvalPolicy: ApprovalPolicy;
+}
+
+// ---------------------------------------------------------------------------
+// Project approvers — every project assigns at least one approver per area.
+// Versions of an activity are approved by the approvers of that activity's
+// area, following the project's approval policy.
+// ---------------------------------------------------------------------------
+
+export type ApprovalPolicy = "any" | "all";
+
+export type ApprovalArea = "design" | "framing" | "behaviour" | "structure";
+
+export const APPROVAL_AREAS: ApprovalArea[] = [
+  "design",
+  "framing",
+  "behaviour",
+  "structure",
+];
+
+export const APPROVAL_AREA_LABELS: Record<ApprovalArea, string> = {
+  design: "Design",
+  framing: "Framing",
+  behaviour: "Behaviour",
+  structure: "Structure",
+};
+
+export interface ProjectApprover {
+  name: string;
+  initials: string;
+  role: MembershipRole;
+  /** Areas this person signs off on for the project. */
+  areas: ApprovalArea[];
 }
 
 export type OrganizationStatus = "active" | "trialing" | "paused";
@@ -127,7 +164,6 @@ export interface UxUiActivity {
 }
 
 export interface UxUiPhase {
-  phase: string;
   slug: string;
   title: string;
   summary: string;
@@ -156,18 +192,30 @@ export interface ProjectActivityModelOverride {
   agentMd?: string;
 }
 
+/** A granted sign-off on a specific document version. */
+export interface VersionApproval {
+  name: string;
+  initials: string;
+  /** When the approval was given, e.g. "2h ago" or "9 Jul". */
+  approvedAt: string;
+}
+
 export interface ActivityDocumentVersion {
   projectId: string;
   phaseSlug: string;
   activitySlug: string;
   title: string;
   version: string;
+  /** Brief human title for the version, shown as "v3 – New users added". */
+  label: string;
   status: SectionStatus;
   requestedBy: "automated-workflow" | "user";
   triggeredByWorkflow: string;
   author: string;
   updated: string;
   summary: string;
+  /** Sign-offs already granted by the project approvers of this area. */
+  approvals: VersionApproval[];
 }
 
 export interface ActivityComment {
@@ -431,12 +479,13 @@ export const PROJECTS: Project[] = [
     client: "Northwind Traders Pty Ltd",
     initials: "NW",
     acronym: "NT",
-    stage: "UX/UI Design",
+    stage: "Structure",
     progress: 60,
     lead: "Vanessa P.",
     updated: "2h ago",
     status: "active",
     workflowId: "lean-discovery",
+    approvalPolicy: "all",
   },
   {
     id: "acme",
@@ -445,12 +494,13 @@ export const PROJECTS: Project[] = [
     client: "Acme Wholesale Group",
     initials: "AC",
     acronym: "AW",
-    stage: "Discovery & Research",
+    stage: "Framing",
     progress: 32,
     lead: "Daniel R.",
     updated: "1d ago",
     status: "active",
     workflowId: "lean-discovery",
+    approvalPolicy: "any",
   },
   {
     id: "brightvale",
@@ -459,12 +509,13 @@ export const PROJECTS: Project[] = [
     client: "Brightvale Pty Ltd",
     initials: "BV",
     acronym: "BS",
-    stage: "Definition & Prioritisation",
+    stage: "Behaviour",
     progress: 48,
     lead: "Vanessa P.",
     updated: "3d ago",
     status: "active",
     workflowId: "standard-uxui",
+    approvalPolicy: "any",
   },
   {
     id: "meridian",
@@ -479,8 +530,85 @@ export const PROJECTS: Project[] = [
     updated: "1w ago",
     status: "complete",
     workflowId: "enterprise-discovery",
+    approvalPolicy: "any",
   },
 ];
+
+// Approvers assigned per project. Every project needs at least one approver
+// covering each approval area; several areas here have two so both approval
+// policies ("any"/"all") are exercised by the prototype data.
+export const PROJECT_APPROVERS: Record<string, ProjectApprover[]> = {
+  northwind: [
+    { name: "Vanessa P.", initials: "VP", role: "TBN Editor", areas: ["design", "structure"] },
+    { name: "Max (CTO)", initials: "MX", role: "TBN Admin", areas: ["design", "structure"] },
+    { name: "Tom Sawyer", initials: "TS", role: "TBN Admin", areas: ["framing", "behaviour"] },
+    { name: "Dana Keller", initials: "DK", role: "Client Admin", areas: ["framing", "behaviour"] },
+  ],
+  acme: [
+    { name: "Daniel R.", initials: "DR", role: "TBN Editor", areas: ["framing", "behaviour"] },
+    { name: "Vanessa P.", initials: "VP", role: "TBN Editor", areas: ["design", "structure"] },
+  ],
+  brightvale: [
+    { name: "Vanessa P.", initials: "VP", role: "TBN Editor", areas: ["design", "framing"] },
+    { name: "Daniel R.", initials: "DR", role: "TBN Editor", areas: ["behaviour", "structure"] },
+  ],
+  meridian: [
+    { name: "Daniel R.", initials: "DR", role: "TBN Editor", areas: ["framing", "behaviour"] },
+    { name: "Vanessa P.", initials: "VP", role: "TBN Editor", areas: ["design", "structure"] },
+  ],
+};
+
+export function getProjectApprovers(projectId: string): ProjectApprover[] {
+  return PROJECT_APPROVERS[projectId] ?? PROJECT_APPROVERS.northwind;
+}
+
+/** Approvers responsible for one area of the project. */
+export function getAreaApprovers(projectId: string, area: ApprovalArea): ProjectApprover[] {
+  return getProjectApprovers(projectId).filter((approver) => approver.areas.includes(area));
+}
+
+/** Maps a workflow phase to the approval area that signs its documents off. */
+export function getApprovalAreaForPhase(phaseSlug: string): ApprovalArea {
+  switch (phaseSlug) {
+    case "discovery-and-research":
+      return "framing";
+    case "definition-and-prioritisation":
+      return "behaviour";
+    case "ux-ui-design":
+      return "structure";
+    default:
+      return "design";
+  }
+}
+
+export interface VersionApprovalState {
+  state: "approved" | "waiting";
+  approvedCount: number;
+  requiredCount: number;
+  remainingCount: number;
+}
+
+/**
+ * Resolves whether a document version has enough sign-offs to advance, given
+ * the approvers responsible for its area and the project's approval policy.
+ */
+export function getVersionApprovalState(
+  approvals: VersionApproval[],
+  areaApprovers: ProjectApprover[],
+  policy: ApprovalPolicy
+): VersionApprovalState {
+  const approvedNames = new Set(approvals.map((approval) => approval.name));
+  const approvedCount = areaApprovers.filter((approver) => approvedNames.has(approver.name)).length;
+  const requiredCount = policy === "all" ? Math.max(areaApprovers.length, 1) : 1;
+  const remainingCount = Math.max(requiredCount - approvedCount, 0);
+
+  return {
+    state: remainingCount === 0 ? "approved" : "waiting",
+    approvedCount,
+    requiredCount,
+    remainingCount,
+  };
+}
 
 /**
  * Words ignored when deriving an automatic project acronym, so that
@@ -576,7 +704,7 @@ export const PROJECT_SUMMARIES: ProjectSummary[] = [
     projectId: "northwind",
     headline: "Northwind has moved from discovery into prototype validation.",
     narrative:
-      "The team has approved the core research, context sheets, information architecture and roadmap direction. Current work is focused on validating the high-fidelity prototype around reorder journeys, account pricing and branch-stock availability before the project can move into build handoff.",
+      "The team has approved the core research, context sheets, information architecture and roadmap direction. Current work is focused on validating the high-fidelity prototype around reorder journeys, account pricing and branch-stock availability before the project can move into handoff.",
     highlights: [
       {
         label: "Evidence base",
@@ -636,7 +764,7 @@ export const PROJECT_SUMMARIES: ProjectSummary[] = [
     projectId: "meridian",
     headline: "Meridian has completed the UX/UI programme.",
     narrative:
-      "The project has passed through discovery, prioritisation, UX/UI design and handoff review. The workspace now serves as the record of approved context, design decisions and delivery artifacts.",
+      "The project has passed through framing, behaviour, structure and handoff review. The workspace now serves as the record of approved context, design decisions and delivery artifacts.",
     highlights: [
       {
         label: "Evidence base",
@@ -685,7 +813,7 @@ export const PROJECT_TASKS: ProjectTask[] = [
     id: "t1",
     projectId: "northwind",
     title: "Generate context sheets from briefing notes",
-    phase: "Phase 1",
+    phase: "Framing",
     actor: "agent",
     actorName: "TBN Studio",
     state: "done",
@@ -697,7 +825,7 @@ export const PROJECT_TASKS: ProjectTask[] = [
     id: "t2",
     projectId: "northwind",
     title: "Review & refine business context sheet",
-    phase: "Phase 1",
+    phase: "Framing",
     actor: "human",
     actorName: "Vanessa P.",
     state: "done",
@@ -709,7 +837,7 @@ export const PROJECT_TASKS: ProjectTask[] = [
     id: "t3",
     projectId: "northwind",
     title: "Synthesise customer interview transcripts",
-    phase: "Phase 1",
+    phase: "Framing",
     actor: "agent",
     actorName: "TBN Studio",
     state: "done",
@@ -721,7 +849,7 @@ export const PROJECT_TASKS: ProjectTask[] = [
     id: "t4",
     projectId: "northwind",
     title: "Approve information architecture & sitemap",
-    phase: "Phase 2",
+    phase: "Behaviour",
     actor: "human",
     actorName: "Tom Sawyer",
     state: "done",
@@ -733,7 +861,7 @@ export const PROJECT_TASKS: ProjectTask[] = [
     id: "t5",
     projectId: "northwind",
     title: "Generate high-fidelity prototype for priority journeys",
-    phase: "Phase 3",
+    phase: "Structure",
     actor: "agent",
     actorName: "TBN Studio",
     state: "done",
@@ -745,7 +873,7 @@ export const PROJECT_TASKS: ProjectTask[] = [
     id: "t6",
     projectId: "northwind",
     title: "Run usability test on reorder journey",
-    phase: "Phase 3",
+    phase: "Structure",
     actor: "human",
     actorName: "Vanessa P.",
     state: "in-progress",
@@ -756,7 +884,7 @@ export const PROJECT_TASKS: ProjectTask[] = [
     id: "t7",
     projectId: "northwind",
     title: "Compile usability findings & recommendations",
-    phase: "Phase 3",
+    phase: "Structure",
     actor: "agent",
     actorName: "TBN Studio",
     state: "upcoming",
@@ -766,8 +894,8 @@ export const PROJECT_TASKS: ProjectTask[] = [
   {
     id: "t8",
     projectId: "northwind",
-    title: "Prepare build handoff package",
-    phase: "Phase 4",
+    title: "Prepare handoff package",
+    phase: "Handoff",
     actor: "agent",
     actorName: "TBN Studio",
     state: "upcoming",
@@ -778,7 +906,7 @@ export const PROJECT_TASKS: ProjectTask[] = [
     id: "t9",
     projectId: "northwind",
     title: "Final design sign-off with client",
-    phase: "Phase 4",
+    phase: "Handoff",
     actor: "human",
     actorName: "Tom Sawyer",
     state: "upcoming",
@@ -912,7 +1040,7 @@ export const SECTIONS: DiscoverySection[] = [
   },
   {
     key: "ux",
-    label: "UX/UI Design",
+    label: "Structure",
     slug: "design",
     status: "active",
     description: "Wireframes, brand refinement, high-fidelity UI and prototype.",
@@ -921,7 +1049,7 @@ export const SECTIONS: DiscoverySection[] = [
   },
   {
     key: "contracts",
-    label: "Build Handoff",
+    label: "Handoff",
     slug: "handoff",
     status: "locked",
     description: "Developer handoff pack, Statement of Work and final client review.",
@@ -931,9 +1059,8 @@ export const SECTIONS: DiscoverySection[] = [
 
 export const UXUI_PHASES: UxUiPhase[] = [
   {
-    phase: "Phase 1",
     slug: "discovery-and-research",
-    title: "Discovery and research",
+    title: "Framing",
     summary: "Build the evidence base before defining journeys or interface direction.",
     status: "done",
     progress: 100,
@@ -965,9 +1092,8 @@ export const UXUI_PHASES: UxUiPhase[] = [
     ]),
   },
   {
-    phase: "Phase 2",
     slug: "definition-and-prioritisation",
-    title: "Definition and prioritisation",
+    title: "Behaviour",
     summary: "Turn research into clear audiences, jobs, flows, IA and roadmap decisions.",
     status: "done",
     progress: 100,
@@ -981,9 +1107,8 @@ export const UXUI_PHASES: UxUiPhase[] = [
     ]),
   },
   {
-    phase: "Phase 3",
     slug: "ux-ui-design",
-    title: "UX/UI Design",
+    title: "Structure",
     summary: "Move from priority journey wireframes through brand refinement into high-fidelity prototype validation.",
     status: "active",
     progress: 40,
@@ -1005,9 +1130,8 @@ export const UXUI_PHASES: UxUiPhase[] = [
     ]),
   },
   {
-    phase: "Phase 4",
     slug: "build-handoff",
-    title: "Build handoff",
+    title: "Handoff",
     summary: "Package the approved design direction for delivery and client sign-off.",
     status: "locked",
     progress: 0,
@@ -1108,12 +1232,17 @@ export const ACTIVITY_DOCUMENT_VERSIONS: ActivityDocumentVersion[] = [
     activitySlug: "context-sheets",
     title: "Northwind Context Sheets",
     version: "v3",
+    label: "Trade & branch context",
     status: "done",
     requestedBy: "user",
     triggeredByWorkflow: "Standard UX/UI programme",
     author: "Vanessa P.",
     updated: "2h ago",
     summary: "Approved synthesis with catalogue, trade-account and branch-stock context added.",
+    approvals: [
+      { name: "Tom Sawyer", initials: "TS", approvedAt: "1h ago" },
+      { name: "Dana Keller", initials: "DK", approvedAt: "45m ago" },
+    ],
   },
   {
     projectId: "northwind",
@@ -1121,12 +1250,17 @@ export const ACTIVITY_DOCUMENT_VERSIONS: ActivityDocumentVersion[] = [
     activitySlug: "context-sheets",
     title: "Northwind Context Sheets",
     version: "v2",
+    label: "Stakeholder notes merged",
     status: "done",
     requestedBy: "user",
     triggeredByWorkflow: "Discovery synthesis refresh",
     author: "Tom Sawyer",
     updated: "Yesterday",
     summary: "Stakeholder interview notes merged into the company and customer context sheets.",
+    approvals: [
+      { name: "Tom Sawyer", initials: "TS", approvedAt: "Yesterday" },
+      { name: "Dana Keller", initials: "DK", approvedAt: "Yesterday" },
+    ],
   },
   {
     projectId: "northwind",
@@ -1134,12 +1268,17 @@ export const ACTIVITY_DOCUMENT_VERSIONS: ActivityDocumentVersion[] = [
     activitySlug: "context-sheets",
     title: "Northwind Context Sheets",
     version: "v1",
+    label: "First synthesis",
     status: "done",
     requestedBy: "automated-workflow",
     triggeredByWorkflow: "Standard UX/UI programme",
     author: "TBN Studio",
     updated: "3d ago",
     summary: "First generated context sheet from briefing notes, kickoff transcript and stakeholder survey inputs.",
+    approvals: [
+      { name: "Tom Sawyer", initials: "TS", approvedAt: "3d ago" },
+      { name: "Dana Keller", initials: "DK", approvedAt: "2d ago" },
+    ],
   },
   {
     projectId: "northwind",
@@ -1147,12 +1286,17 @@ export const ACTIVITY_DOCUMENT_VERSIONS: ActivityDocumentVersion[] = [
     activitySlug: "roadmap",
     title: "UX/UI Roadmap",
     version: "v4",
+    label: "Reorder-first priorities",
     status: "done",
     requestedBy: "user",
-    triggeredByWorkflow: "Definition and prioritisation review",
+    triggeredByWorkflow: "Behaviour review",
     author: "Vanessa P.",
     updated: "4h ago",
     summary: "Priority journeys re-ranked around reorder, account pricing and pickup availability.",
+    approvals: [
+      { name: "Tom Sawyer", initials: "TS", approvedAt: "3h ago" },
+      { name: "Dana Keller", initials: "DK", approvedAt: "2h ago" },
+    ],
   },
   {
     projectId: "northwind",
@@ -1160,12 +1304,17 @@ export const ACTIVITY_DOCUMENT_VERSIONS: ActivityDocumentVersion[] = [
     activitySlug: "roadmap",
     title: "UX/UI Roadmap",
     version: "v3",
+    label: "Workstream grouping",
     status: "done",
     requestedBy: "user",
     triggeredByWorkflow: "Standard UX/UI programme",
     author: "Tom Sawyer",
     updated: "Yesterday",
     summary: "Roadmap grouped into discovery, prototype validation and handoff workstreams for client review.",
+    approvals: [
+      { name: "Tom Sawyer", initials: "TS", approvedAt: "Yesterday" },
+      { name: "Dana Keller", initials: "DK", approvedAt: "Yesterday" },
+    ],
   },
   {
     projectId: "northwind",
@@ -1173,12 +1322,17 @@ export const ACTIVITY_DOCUMENT_VERSIONS: ActivityDocumentVersion[] = [
     activitySlug: "roadmap",
     title: "UX/UI Roadmap",
     version: "v2",
+    label: "Initial use-case list",
     status: "done",
     requestedBy: "automated-workflow",
     triggeredByWorkflow: "Roadmap generation workflow",
     author: "TBN Studio",
     updated: "2d ago",
     summary: "Initial prioritised use-case list generated from IA, personas and task-flow synthesis.",
+    approvals: [
+      { name: "Tom Sawyer", initials: "TS", approvedAt: "2d ago" },
+      { name: "Dana Keller", initials: "DK", approvedAt: "2d ago" },
+    ],
   },
   {
     projectId: "northwind",
@@ -1186,12 +1340,14 @@ export const ACTIVITY_DOCUMENT_VERSIONS: ActivityDocumentVersion[] = [
     activitySlug: "high-fidelity-prototype",
     title: "High-fidelity prototype review pack",
     version: "v5",
+    label: "Pricing & stock adjustments",
     status: "active",
     requestedBy: "user",
     triggeredByWorkflow: "Prototype adjustment workflow",
     author: "Max (CTO)",
     updated: "2h ago",
     summary: "Current prototype version with requested adjustments for pricing visibility and mobile stock checks.",
+    approvals: [{ name: "Vanessa P.", initials: "VP", approvedAt: "1h ago" }],
   },
   {
     projectId: "northwind",
@@ -1199,12 +1355,17 @@ export const ACTIVITY_DOCUMENT_VERSIONS: ActivityDocumentVersion[] = [
     activitySlug: "high-fidelity-prototype",
     title: "High-fidelity prototype review pack",
     version: "v4",
+    label: "Client review pack",
     status: "done",
     requestedBy: "user",
     triggeredByWorkflow: "Standard UX/UI programme",
     author: "Vanessa P.",
     updated: "Yesterday",
     summary: "Client-ready review version generated from the approved design system and core journeys.",
+    approvals: [
+      { name: "Vanessa P.", initials: "VP", approvedAt: "Yesterday" },
+      { name: "Max (CTO)", initials: "MX", approvedAt: "Yesterday" },
+    ],
   },
   {
     projectId: "northwind",
@@ -1212,12 +1373,17 @@ export const ACTIVITY_DOCUMENT_VERSIONS: ActivityDocumentVersion[] = [
     activitySlug: "high-fidelity-prototype",
     title: "High-fidelity prototype review pack",
     version: "v3",
+    label: "First prototype draft",
     status: "done",
     requestedBy: "automated-workflow",
     triggeredByWorkflow: "Prototype generation workflow",
     author: "TBN Studio",
     updated: "2d ago",
     summary: "Generated prototype draft combining the reorder flow, UI kit components and branch-stock messaging.",
+    approvals: [
+      { name: "Vanessa P.", initials: "VP", approvedAt: "2d ago" },
+      { name: "Max (CTO)", initials: "MX", approvedAt: "2d ago" },
+    ],
   },
 ];
 
@@ -1347,6 +1513,16 @@ export function getActivityDocumentVersions(
     return versions;
   }
 
+  // Synthetic history: fully signed-off earlier versions from the approvers of
+  // this activity's area, with the latest draft still waiting approval.
+  const areaApprovers = getAreaApprovers(projectId, getApprovalAreaForPhase(phaseSlug));
+  const fullApprovals = (approvedAt: string): VersionApproval[] =>
+    areaApprovers.map((approver) => ({
+      name: approver.name,
+      initials: approver.initials,
+      approvedAt,
+    }));
+
   return [
     {
       projectId,
@@ -1354,12 +1530,14 @@ export function getActivityDocumentVersions(
       activitySlug,
       title: `${activityLabel} summary`,
       version: "v3",
+      label: "Latest draft",
       status: "active",
       requestedBy: "user",
       triggeredByWorkflow: "Manual activity regeneration",
       author: "TBN Studio",
       updated: "Draft",
       summary: "Current generated draft with the latest activity notes, decisions and open questions.",
+      approvals: [],
     },
     {
       projectId,
@@ -1367,12 +1545,14 @@ export function getActivityDocumentVersions(
       activitySlug,
       title: `${activityLabel} summary`,
       version: "v2",
+      label: "Review updates",
       status: "done",
       requestedBy: "user",
       triggeredByWorkflow: "Activity review workflow",
       author: "Vanessa P.",
       updated: "Yesterday",
       summary: "Review version with stakeholder feedback folded into the activity synthesis.",
+      approvals: fullApprovals("Yesterday"),
     },
     {
       projectId,
@@ -1380,12 +1560,14 @@ export function getActivityDocumentVersions(
       activitySlug,
       title: `${activityLabel} summary`,
       version: "v1",
+      label: "Initial generation",
       status: "done",
       requestedBy: "automated-workflow",
       triggeredByWorkflow: "Standard UX/UI programme",
       author: "TBN Studio",
       updated: "2d ago",
       summary: "Initial document generated from available project inputs and inherited model guidance.",
+      approvals: fullApprovals("2d ago"),
     },
   ];
 }
@@ -1996,7 +2178,7 @@ function toActivityRef(phaseSlug: string, activitySlug: string): ActivityRef | u
   if (!resolved) return undefined;
   return {
     phaseSlug,
-    phaseLabel: resolved.phase.phase,
+    phaseLabel: resolved.phase.title,
     phaseTitle: resolved.phase.title,
     activitySlug,
     activityLabel: resolved.activity.label,
@@ -2248,7 +2430,7 @@ export function getLatestActivityArtifacts(projectId: string): WorkflowArtifact[
 
       result.push({
         phaseSlug: phase.slug,
-        phaseLabel: phase.phase,
+        phaseLabel: phase.title,
         activitySlug: activity.slug,
         activityLabel: activity.label,
         version: latest,
@@ -2654,10 +2836,10 @@ export interface ActivityItem {
 }
 
 export const ACTIVITY: ActivityItem[] = [
-  { who: "Vanessa", text: "approved 6 UX/UI phase updates on Northwind", meta: "2 hours ago · Discovery and research" },
+  { who: "Vanessa", text: "approved 6 UX/UI phase updates on Northwind", meta: "2 hours ago · Framing" },
   { who: "You", text: "uploaded a kickoff transcript to Acme", meta: "1 day ago · New Data" },
-  { who: "Max", text: "validated the high-fidelity prototype stack on Northwind", meta: "1 day ago · UX/UI Design" },
-  { who: "Meridian", text: "completed final handoff review", meta: "1 week ago · Build Handoff" },
+  { who: "Max", text: "validated the high-fidelity prototype stack on Northwind", meta: "1 day ago · Structure" },
+  { who: "Meridian", text: "completed final handoff review", meta: "1 week ago · Handoff" },
 ];
 
 export interface FeatureFlag {
@@ -2756,11 +2938,11 @@ export function getLlmModelLabel(modelId: string): string | undefined {
 }
 
 export const FEATURE_FLAGS: FeatureFlag[] = [
-  { name: "Discovery and research", description: "Briefing, research inputs, audits and synthesis", state: "on" },
-  { name: "Definition and prioritisation", description: "Personas, jobs, flows, IA and roadmap", state: "on" },
+  { name: "Framing", description: "Briefing, research inputs, audits and synthesis", state: "on" },
+  { name: "Behaviour", description: "Personas, jobs, flows, IA and roadmap", state: "on" },
   { name: "Customer surveys", description: "Survey input, debriefing and usability findings", state: "client" },
-  { name: "UX/UI Design", description: "Wireframes, design concept, UI kit and high-fidelity prototype", state: "on" },
-  { name: "Build handoff", description: "Developer pack, SoW and final client review", state: "on" },
+  { name: "Structure", description: "Wireframes, design concept, UI kit and high-fidelity prototype", state: "on" },
+  { name: "Handoff", description: "Developer pack, SoW and final client review", state: "on" },
   { name: "Connectors", description: "Drive, Slack, Jira · post-MVP", state: "off", later: true },
 ];
 

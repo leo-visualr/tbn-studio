@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getAvatarSrc } from "@/lib/avatars";
 import { Badge } from "@/components/ui/badge";
 import { ThemeSelector } from "@/components/app/theme-selector";
 import { CURRENT_USER, MEMBERSHIPS, getOrganization, getOrganizationSeatUsage } from "@/lib/data";
@@ -27,7 +28,7 @@ export default function AccountPage() {
           <h2 className="font-serif text-[18px]">Profile</h2>
           <div className="flex items-center gap-4">
             <Avatar size="lg">
-              <AvatarImage src="/user-avatar-bj.png" alt={CURRENT_USER.name} />
+              <AvatarImage src={getAvatarSrc(CURRENT_USER.name)} alt={CURRENT_USER.name} />
               <AvatarFallback className="bg-primary font-serif text-[18px] text-primary-foreground">
                 {CURRENT_USER.initials}
               </AvatarFallback>

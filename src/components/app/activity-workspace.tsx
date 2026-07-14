@@ -362,6 +362,7 @@ export function ModelTabs({
 
 type VersionEntry = {
   version: string;
+  label: string;
   title: string;
   summary: string;
   author: string;
@@ -369,12 +370,10 @@ type VersionEntry = {
   status: string;
 };
 
-function statusLabelForVersion(
-  version: ActivityDocumentVersion,
-  index: number,
-): string {
-  if (version.status === "active") return "Waiting approval";
-  return index === 0 ? "Approved" : "Not approved";
+// Approval is carried by the version data itself: done versions hold the
+// sign-offs already granted, the active draft is still collecting them.
+function statusLabelForVersion(version: ActivityDocumentVersion): string {
+  return version.status === "active" ? "Waiting approval" : "Approved";
 }
 
 // Status hue per version state, shown as a small leading dot rather than a
@@ -382,7 +381,6 @@ function statusLabelForVersion(
 const VERSION_STATUS_DOT: Record<string, string> = {
   Approved: "#008052",
   "Waiting approval": "#E0B341",
-  "Not approved": "#C9C9CC",
 };
 
 export function HistoryCard({
@@ -392,13 +390,14 @@ export function HistoryCard({
 }) {
   const session = useDemoSession();
   const [entries, setEntries] = useState<VersionEntry[]>(() =>
-    versions.map((v, index) => ({
+    versions.map((v) => ({
       version: v.version,
+      label: v.label,
       title: v.title,
       summary: v.summary,
       author: v.author,
       time: v.updated,
-      status: statusLabelForVersion(v, index),
+      status: statusLabelForVersion(v),
     })),
   );
   const sharedVersion = useContextSheetsVersion();
@@ -423,6 +422,7 @@ export function HistoryCard({
         const label = nextVersionLabel(current);
         const generated: VersionEntry = {
           version: label,
+          label: "Generated update",
           title: current[0]?.title ?? "Generated version",
           summary:
             "Generated from prerequisite answers — refreshed activity output.",
@@ -443,6 +443,7 @@ export function HistoryCard({
       const copy: VersionEntry = {
         ...source,
         version: nextVersionLabel(current),
+        label: `Copy of ${source.version}`,
         time: "Just now",
         summary: `Copy of ${source.version}. ${source.summary}`,
       };
@@ -532,7 +533,7 @@ export function HistoryCard({
                         {v.version}
                       </span>
                       <span className="truncate text-[13px] font-medium text-foreground">
-                        {v.title}
+                        {v.label}
                       </span>
                     </span>
                   </button>

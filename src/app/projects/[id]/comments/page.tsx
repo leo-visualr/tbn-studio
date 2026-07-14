@@ -49,7 +49,7 @@ export default async function ProjectCommentsPage({
 
           return {
             id: `${phase.slug}-${activity.slug}-${comment.documentVersion}-${comment.author}-${comment.createdAt}`,
-            phase: phase.phase,
+            phase: phase.title,
             phaseTitle: phase.title,
             activityLabel: activity.label,
             activityHref: `/projects/${id}/workflow/${phase.slug}/${activity.slug}`,

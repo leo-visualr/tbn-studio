@@ -17,6 +17,13 @@ styling systems, component libraries, fonts, or colors.
 > **Golden rule:** This is a cohesive, intentional design system. Consistency beats
 > novelty. When in doubt, copy the closest existing page/component and adapt it.
 
+> **Atomic design:** All UI work MUST follow `_agents/atomic-design-agent-guide.md`
+> (Tokens → Atoms → Molecules → Organisms → Templates → Pages). Inventory first:
+> check the component registry at `/components` (data in `src/lib/component-inventory.ts`)
+> and reuse before creating anything. When you add or meaningfully change a component,
+> add/update its entry there (classification, description, variants, version bump +
+> history note). Usage statistics are computed automatically from the source tree.
+
 ---
 
 ## 1. Stack (do not change)

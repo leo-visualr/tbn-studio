@@ -377,7 +377,7 @@ export default function ModelsPage() {
   const visibleModelKeys = modelKeys.filter((key) => {
     const draft = drafts[key];
     const phase = UXUI_PHASES.find((item) => item.slug === draft.phaseSlug);
-    const searchable = `${draft.label} ${draft.activitySlug} ${phase?.phase ?? ""} ${phase?.title ?? ""}`;
+    const searchable = `${draft.label} ${draft.activitySlug} ${phase?.title ?? ""}`;
 
     return searchable.toLowerCase().includes(query.toLowerCase());
   });
@@ -694,10 +694,7 @@ Generate the artifacts required for this model.
                       )}
                     />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                        {phase.phase}
-                      </span>
-                      <span className="mt-0.5 flex items-center justify-between gap-3">
+                      <span className="flex items-center justify-between gap-3">
                         <span className="truncate font-serif text-[15px] leading-tight text-foreground">
                           {phase.title}
                         </span>
@@ -759,7 +756,7 @@ Generate the artifacts required for this model.
               <div className="grid gap-3">
                 <div className="flex flex-wrap items-stretch justify-between gap-4">
                   <div className="flex min-w-0 flex-1 flex-col">
-                    <div className="eyebrow mb-1">{selectedPhase?.phase ?? "Activity model"}</div>
+                    <div className="eyebrow mb-1">{selectedPhase?.title ?? "Activity model"}</div>
                     <div className="flex flex-wrap items-center gap-2">
                       <h2 className="font-serif text-[24px] leading-tight">{selectedModel.label}</h2>
                       <Button
@@ -890,7 +887,7 @@ Generate the artifacts required for this model.
                       <SelectContent>
                         {UXUI_PHASES.map((phase) => (
                           <SelectItem key={phase.slug} value={phase.slug}>
-                            {phase.phase} · {phase.title}
+                            {phase.title}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -962,10 +959,7 @@ Generate the artifacts required for this model.
                     return (
                       <div key={phase.slug} className="min-h-[220px] overflow-hidden rounded-lg border">
                         <div className="border-b bg-muted/25 p-3">
-                          <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                            {phase.phase}
-                          </div>
-                          <div className="mt-1 flex items-center justify-between gap-2">
+                          <div className="flex items-center justify-between gap-2">
                             <div className="truncate font-serif text-[15px] leading-tight">{phase.title}</div>
                             <Badge variant="secondary" className="shrink-0 px-1.5 py-0 text-[10.5px]">
                               {phaseOptions.length}
@@ -1159,7 +1153,7 @@ Generate the artifacts required for this model.
                     {selectedModel.label} — sample run
                   </span>
                   <Badge variant="secondary" className="ml-auto px-1.5 py-0 text-[10.5px]">
-                    {selectedPhase?.phase ?? "Activity"}
+                    {selectedPhase?.title ?? "Activity"}
                   </Badge>
                 </div>
 

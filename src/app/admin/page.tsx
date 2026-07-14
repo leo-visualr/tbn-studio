@@ -7,7 +7,8 @@ import { LlmProviders } from "@/components/app/llm-providers";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getAvatarSrc } from "@/lib/avatars";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
@@ -78,6 +79,7 @@ export default function AdminPage() {
                     <TableCell className="py-3 pl-4">
                       <div className="flex items-center gap-2.5">
                         <Avatar size="sm">
+                          <AvatarImage src={getAvatarSrc(membership.name)} alt={membership.name} />
                           <AvatarFallback className="text-[10px]">{membership.initials}</AvatarFallback>
                         </Avatar>
                         <span>

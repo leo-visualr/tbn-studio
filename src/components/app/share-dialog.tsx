@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { Check, Copy, Globe, Link2, Lock, Plus, Share2, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { getAvatarSrc } from "@/lib/avatars";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -199,9 +201,12 @@ export function ShareDialog({
                           : "border-transparent hover:bg-muted/40"
                       )}
                     >
-                      <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-medium text-foreground">
-                        {mate.initials}
-                      </span>
+                      <Avatar className="size-7 shrink-0">
+                        <AvatarImage src={getAvatarSrc(mate.name)} alt={mate.name} />
+                        <AvatarFallback className="text-[11px] font-medium text-foreground">
+                          {mate.initials}
+                        </AvatarFallback>
+                      </Avatar>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13px] font-medium">
                           {mate.name}

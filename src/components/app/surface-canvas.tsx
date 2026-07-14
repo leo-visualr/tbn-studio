@@ -1517,7 +1517,12 @@ export function SurfaceContextFilterStack({
         {singleSelectFilters.map((filter) => (
           <div key={filter.label}>
             <span className={filterLabelClass}>{filter.label}</span>
-            <Select value={filter.value} onValueChange={filter.onValueChange}>
+            <Select
+              value={filter.value}
+              onValueChange={(value) => {
+                if (value !== null) filter.onValueChange(value);
+              }}
+            >
               <SelectTrigger
                 size="sm"
                 className="h-8 w-full min-w-0 justify-between gap-1.5 bg-background text-sm"

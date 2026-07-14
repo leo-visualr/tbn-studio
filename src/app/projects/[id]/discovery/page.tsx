@@ -6,7 +6,7 @@ import { PhaseActivityGrid } from "@/components/app/phase-activity-grid";
 import { getProject, UXUI_PHASES } from "@/lib/data";
 
 export const metadata: Metadata = {
-  title: "Discovery and research",
+  title: "Framing",
 };
 
 export default async function ContextSheetsPage({
@@ -16,7 +16,7 @@ export default async function ContextSheetsPage({
 }) {
   const { id } = await params;
   const project = getProject(id);
-  const phase = UXUI_PHASES.find((item) => item.phase === "Phase 1");
+  const phase = UXUI_PHASES.find((item) => item.slug === "discovery-and-research");
 
   return (
     <AppShell
@@ -24,12 +24,11 @@ export default async function ContextSheetsPage({
       projectId={id}
       crumbs={[
         { label: project.name, href: `/projects/${id}` },
-        { label: "Discovery and research" },
+        { label: "Framing" },
       ]}
     >
       <PageHeader
-        eyebrow="Phase 1"
-        title="Discovery and research"
+        title="Framing"
         description="Reading Briefing, Pre kickoff stakeholder survey, Project kickoff and 6 more as the evidence base — used to understand business context, current performance, catalogue complexity and the proposed site structure."
       />
       {phase ? <PhaseActivityGrid projectId={id} phase={phase} /> : null}
